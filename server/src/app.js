@@ -29,6 +29,15 @@ export function createApp() {
   app.use(cookieParser());
   app.use(sanitizeRequest);
 
+  app.get('/', (_req, res) => {
+    res.json({
+      success: true,
+      service: 'shikshaloop-api',
+      status: 'running',
+      health: '/api/v1/health'
+    });
+  });
+
   app.use('/api/v1', apiRouter);
 
   app.use(notFoundHandler);

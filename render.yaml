@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: shikshaloop-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FIREBASE_PROJECT_ID
+        value: shikshaloop-e052d
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: AI_DEMO_MODE
+        value: "false"
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
