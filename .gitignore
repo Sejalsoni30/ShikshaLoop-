@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Build & Coverage Outputs
+dist/
+build/
+coverage/
+.vitest/
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+*.log
