@@ -1,6 +1,17 @@
 import { auth } from '../config/firebase.js';
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').trim();
+export function resolveApiBaseUrl(rawValue = import.meta.env.VITE_API_BASE_URL) {
+  const raw = typeof rawValue === 'string' ? rawValue.trim() : '';
+  if (!raw || raw === 'VITE_API_BASE_URL') {
+    return '/api/v1';
+  }
+  if (!raw.startsWith('/') && !/^https?:\/\//i.test(raw)) {
+    return `https://${raw}`.replace(/\/+$/, '');
+  }
+  return raw.replace(/\/+$/, '');
+}
+
+const BASE_URL = resolveApiBaseUrl();
 
 export class ApiError extends Error {
   constructor(message, status, code = 'API_ERROR', details = []) {
@@ -33,6 +44,14 @@ export async function apiRequest(path, options = {}) {
 
   const json = await response.json().catch(() => null);
   if (!response.ok || !json?.success) {
+    if ((response.status === 404 || response.status === 405) && !json) {
+      throw new ApiError(
+        `Backend API route not found (HTTP ${response.status}). Check that server/ is deployed and VITE_API_BASE_URL points to https://<your-backend>.vercel.app/api/v1.`,
+        response.status,
+        'API_ENDPOINT_UNREACHABLE'
+      );
+    }
+
     const errMsg = json?.error?.message || `Request failed (${response.status})`;
     const errCode = json?.error?.code || 'REQUEST_FAILED';
     const errDetails = json?.error?.details || [];

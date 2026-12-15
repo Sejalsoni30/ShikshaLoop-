@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getSubjectsForClass, pickLocalized } from '../config/constants.js';
 import { cleanEnv } from '../config/firebase.js';
+import { resolveApiBaseUrl } from '../services/apiClient.js';
 
 describe('Client Curriculum & Localization Helpers', () => {
   it('returns correct West Bengal subjects for WBBSE middle, secondary, and WBCHSE higher secondary', () => {
@@ -21,5 +22,13 @@ describe('Client Curriculum & Localization Helpers', () => {
       'shikshaloop-e052d.firebaseapp.com'
     );
     expect(cleanEnv(undefined)).toBe('');
+  });
+
+  it('normalizes VITE_API_BASE_URL against literal placeholder or missing protocol', () => {
+    expect(resolveApiBaseUrl('VITE_API_BASE_URL')).toBe('/api/v1');
+    expect(resolveApiBaseUrl('api.example.com/api/v1/')).toBe('https://api.example.com/api/v1');
+    expect(resolveApiBaseUrl('https://api.example.com/api/v1/')).toBe(
+      'https://api.example.com/api/v1'
+    );
   });
 });
