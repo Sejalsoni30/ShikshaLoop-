@@ -84,10 +84,10 @@
     "dpdpLabel": "Parent/Guardian Consent (India DPDP Act): I confirm that a parent or legal guardian has reviewed and consented to creating this educational account. We never collect phone numbers, home addresses, or ad tracking data.",
     "alreadyHaveAccount": "Already have an account?",
     "needAccount": "New to ShikshaLoop?",
-    "continueWithGithub": "Continue with GitHub",
+    "continueWithGoogle": "Continue with Google",
     "orDivider": "or continue with email",
-    "githubOnboardingTitle": "Complete Your ShikshaLoop Profile",
-    "githubOnboardingDesc": "Signed in with GitHub! Select your role, class, subjects, and DPDP consent to start.",
+    "oauthOnboardingTitle": "Complete Your ShikshaLoop Profile",
+    "oauthOnboardingDesc": "Signed in with Google! Select your role, class, subjects, and DPDP consent to start.",
     "demoAccountsTitle": "Firebase + Firestore Security Active"
   },
   "dashboard": {

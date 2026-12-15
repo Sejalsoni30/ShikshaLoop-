@@ -1,6 +1,7 @@
 import env from './env.js';
 
 export function isDemoMode() {
+  if (process.env.AI_DEMO_MODE === 'true') return true;
   return env.AI_DEMO_MODE || !env.GEMINI_API_KEY || env.GEMINI_API_KEY.trim().length < 10;
 }
 

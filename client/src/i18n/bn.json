@@ -84,10 +84,10 @@
     "dpdpLabel": "অভিভাবকের সম্মতি (ভারত DPDP আইন): আমি নিশ্চিত করছি যে এই শিক্ষামূলক অ্যাকাউন্ট তৈরির জন্য অভিভাবক/পিতামাতার সম্মতি রয়েছে। এখানে ফোন নম্বর, বাড়ির ঠিকানা বা বিজ্ঞাপনের ট্র্যাকিং নেওয়া হয় না।",
     "alreadyHaveAccount": "ইতিমধ্যেই অ্যাকাউন্ট আছে?",
     "needAccount": "নতুন ব্যবহারকারী?",
-    "continueWithGithub": "GitHub দিয়ে চালিয়ে যান",
+    "continueWithGoogle": "Google দিয়ে চালিয়ে যান",
     "orDivider": "অথবা ইমেইল দিয়ে চালিয়ে যান",
-    "githubOnboardingTitle": "তোমার শিক্ষালুপ প্রোফাইল সম্পূর্ণ করো",
-    "githubOnboardingDesc": "GitHub লগইন সম্পন্ন! শুরু করতে তোমার পরিচয়, শ্রেণি, বিষয় ও DPDP সম্মতি নির্বাচন করো।",
+    "oauthOnboardingTitle": "তোমার শিক্ষালুপ প্রোফাইল সম্পূর্ণ করো",
+    "oauthOnboardingDesc": "Google লগইন সম্পন্ন! শুরু করতে তোমার পরিচয়, শ্রেণি, বিষয় ও DPDP সম্মতি নির্বাচন করো।",
     "demoAccountsTitle": "Firebase ও Firestore নিরাপত্তা সক্রিয়"
   },
   "dashboard": {

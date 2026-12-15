@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { setCustomTokenVerifier } from '../../utils/firebaseTokenVerifier.js';
 
+process.env.AI_DEMO_MODE = 'true';
 const app = createApp();
 
 beforeAll(() => {

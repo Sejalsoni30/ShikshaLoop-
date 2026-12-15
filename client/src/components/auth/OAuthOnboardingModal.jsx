@@ -1,4 +1,4 @@
-import { ArrowRight, Github, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -8,7 +8,7 @@ import { useLanguage } from '../../hooks/useLanguage.js';
 import { Button } from '../common/Button.jsx';
 import { Modal } from '../common/Modal.jsx';
 
-export function GithubOnboardingModal() {
+export function OAuthOnboardingModal() {
   const { t } = useTranslation();
   const { lang, localize } = useLanguage();
   const { pendingOnboardingUser, completeOnboarding, logout } = useAuth();
@@ -41,7 +41,7 @@ export function GithubOnboardingModal() {
     setError('');
     try {
       const res = await completeOnboarding({
-        fullName: fullName || pendingOnboardingUser.displayName || 'GitHub Learner',
+        fullName: fullName || pendingOnboardingUser.displayName || 'Google Learner',
         role,
         preferredLanguage,
         dpdpConsent: {
@@ -71,12 +71,12 @@ export function GithubOnboardingModal() {
     <Modal
       open={Boolean(pendingOnboardingUser)}
       onClose={logout}
-      title={t('auth.githubOnboardingTitle')}
+      title={t('auth.oauthOnboardingTitle')}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center gap-2 rounded-xl bg-mint-50 border border-mint-200 p-3 text-xs text-forest-950">
-          <Github className="h-4 w-4 shrink-0" />
-          <span>{t('auth.githubOnboardingDesc')}</span>
+          <Sparkles className="h-4 w-4 shrink-0" />
+          <span>{t('auth.oauthOnboardingDesc')}</span>
         </div>
 
         {error && (

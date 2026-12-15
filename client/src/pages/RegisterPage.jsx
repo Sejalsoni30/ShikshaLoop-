@@ -1,9 +1,10 @@
-import { ArrowRight, Github, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/common/Button.jsx';
 import { Card } from '../components/common/Card.jsx';
+import { GoogleButton } from '../components/common/GoogleButton.jsx';
 import { PublicNavbar } from '../components/layout/PublicNavbar.jsx';
 import {
   CLASS_LEVELS,
@@ -16,7 +17,7 @@ import { useLanguage } from '../hooks/useLanguage.js';
 export function RegisterPage() {
   const { t } = useTranslation();
   const { lang, localize } = useLanguage();
-  const { register, loginWithGithub } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [role, setRole] = useState('student');
@@ -47,16 +48,16 @@ export function RegisterPage() {
     );
   };
 
-  const handleGithubSignup = async () => {
+  const handleGoogleSignup = async () => {
     setError('');
     setSubmitting(true);
     try {
-      const data = await loginWithGithub();
+      const data = await loginWithGoogle();
       if (!data.needsOnboarding && data.user) {
         navigate(data.user.role === 'teacher' ? '/teacher' : '/dashboard');
       }
     } catch (err) {
-      setError(err?.message || 'GitHub sign-in failed');
+      setError(err?.message || 'Google sign-in failed');
     } finally {
       setSubmitting(false);
     }
@@ -123,16 +124,11 @@ export function RegisterPage() {
           )}
 
           <div className="mt-5">
-            <Button
-              type="button"
-              variant="outline"
+            <GoogleButton
+              label={t('auth.continueWithGoogle')}
+              onClick={handleGoogleSignup}
               disabled={submitting}
-              onClick={handleGithubSignup}
-              className="w-full border-slate-300 bg-slate-900 text-white hover:bg-slate-800 hover:text-white"
-            >
-              <Github className="h-4 w-4" />
-              {t('auth.continueWithGithub')}
-            </Button>
+            />
           </div>
 
           <div className="relative my-5">

@@ -1,15 +1,16 @@
-import { ArrowRight, Github, KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/common/Button.jsx';
 import { Card } from '../components/common/Card.jsx';
+import { GoogleButton } from '../components/common/GoogleButton.jsx';
 import { PublicNavbar } from '../components/layout/PublicNavbar.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { login, loginWithGithub } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -33,16 +34,16 @@ export function LoginPage() {
     }
   };
 
-  const handleGithubLogin = async () => {
+  const handleGoogleLogin = async () => {
     setError('');
     setSubmitting(true);
     try {
-      const data = await loginWithGithub();
+      const data = await loginWithGoogle();
       if (!data.needsOnboarding && data.user) {
         navigate(data.user.role === 'teacher' ? '/teacher' : '/dashboard');
       }
     } catch (err) {
-      setError(err?.message || 'GitHub login failed');
+      setError(err?.message || 'Google login failed');
     } finally {
       setSubmitting(false);
     }
@@ -67,16 +68,11 @@ export function LoginPage() {
             )}
 
             <div className="mt-5">
-              <Button
-                type="button"
-                variant="outline"
+              <GoogleButton
+                label={t('auth.continueWithGoogle')}
+                onClick={handleGoogleLogin}
                 disabled={submitting}
-                onClick={handleGithubLogin}
-                className="w-full border-slate-300 bg-slate-900 text-white hover:bg-slate-800 hover:text-white"
-              >
-                <Github className="h-4 w-4" />
-                {t('auth.continueWithGithub')}
-              </Button>
+              />
             </div>
 
             <div className="relative my-5">
@@ -144,7 +140,7 @@ export function LoginPage() {
           <Card className="bg-mint-50/70 border-mint-200" padding="p-3.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-forest-950">
               <ShieldCheck className="h-4 w-4 text-forest-800 shrink-0" />
-              <span>{t('auth.demoAccountsTitle')} · Cloud Firestore + GitHub OAuth</span>
+              <span>{t('auth.demoAccountsTitle')} · Cloud Firestore + Google Sign-In</span>
             </div>
           </Card>
         </div>

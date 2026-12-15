@@ -1,5 +1,5 @@
 import { getApps, initializeApp } from 'firebase/app';
-import { getAuth, GithubAuthProvider } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -23,15 +23,14 @@ export function isFirebaseConfigured() {
 let app = null;
 let auth = null;
 let db = null;
-let githubProvider = null;
+let googleProvider = null;
 
 if (firebaseConfig.apiKey && firebaseConfig.projectId) {
   app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
-  githubProvider = new GithubAuthProvider();
-  githubProvider.addScope('read:user');
-  githubProvider.addScope('user:email');
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
 }
 
-export { app, auth, db, githubProvider };
+export { app, auth, db, googleProvider };

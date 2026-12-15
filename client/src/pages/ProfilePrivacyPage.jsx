@@ -214,7 +214,7 @@ export function ProfilePrivacyPage() {
           </div>
 
           <form onSubmit={handleDeleteAccount} className="mt-4 flex flex-col sm:flex-row gap-3">
-            {user?.authProvider !== 'github' && (
+            {user?.authProvider === 'password' && (
               <input
                 type="password"
                 required

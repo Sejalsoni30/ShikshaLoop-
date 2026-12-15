@@ -104,8 +104,8 @@ export function AuthProvider({ children }) {
     [syncLanguage]
   );
 
-  const loginWithGithub = useCallback(async () => {
-    const res = await authService.loginWithGithub();
+  const loginWithGoogle = useCallback(async () => {
+    const res = await authService.loginWithGoogle();
     if (res.needsOnboarding) {
       setPendingOnboardingUser(res.firebaseUser);
     } else {
@@ -163,7 +163,7 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       login,
       register,
-      loginWithGithub,
+      loginWithGoogle,
       completeOnboarding,
       logout,
       clearSession,
@@ -178,7 +178,7 @@ export function AuthProvider({ children }) {
       initializing,
       login,
       register,
-      loginWithGithub,
+      loginWithGoogle,
       completeOnboarding,
       logout,
       clearSession,

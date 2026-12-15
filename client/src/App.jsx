@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { GithubOnboardingModal } from './components/auth/GithubOnboardingModal.jsx';
+import { OAuthOnboardingModal } from './components/auth/OAuthOnboardingModal.jsx';
 import { LoadingSkeleton } from './components/common/LoadingSkeleton.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { LandingPage } from './pages/LandingPage.jsx';
@@ -58,7 +58,7 @@ function ProtectedRoute({ allowedRoles, children }) {
 export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
-      <GithubOnboardingModal />
+      <OAuthOnboardingModal />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />

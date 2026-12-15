@@ -21,7 +21,7 @@ import {
   writeBatch
 } from 'firebase/firestore';
 import { getBoardForClass } from '../config/curriculumData.js';
-import { auth, db, githubProvider } from '../config/firebase.js';
+import { auth, db, googleProvider } from '../config/firebase.js';
 import { apiRequest } from './apiClient.js';
 import { ensureCuratedCurriculumSeeded } from './firestoreBootstrap.js';
 import { mapDocs, requireAuthContext } from './firestoreUtils.js';
@@ -161,11 +161,11 @@ export async function loginWithEmail({ email, password }) {
   return { needsOnboarding: false, ...records };
 }
 
-export async function loginWithGithub() {
-  if (!auth || !db || !githubProvider) {
-    throw new Error('Firebase GitHub authentication is not configured');
+export async function loginWithGoogle() {
+  if (!auth || !db || !googleProvider) {
+    throw new Error('Firebase Google authentication is not configured');
   }
-  const cred = await signInWithPopup(auth, githubProvider);
+  const cred = await signInWithPopup(auth, googleProvider);
   await ensureCuratedCurriculumSeeded();
   const records = await loadUserRecords(cred.user.uid);
 
@@ -175,7 +175,7 @@ export async function loginWithGithub() {
       firebaseUser: {
         uid: cred.user.uid,
         email: cred.user.email || '',
-        displayName: cred.user.displayName || 'GitHub Learner'
+        displayName: cred.user.displayName || 'Google Learner'
       }
     };
   }
@@ -198,7 +198,7 @@ export async function completeOAuthOnboarding(payload) {
     fullName: payload.fullName || fbUser.displayName || 'ShikshaLoop User',
     role: payload.role,
     preferredLanguage: payload.preferredLanguage,
-    authProvider: 'github',
+    authProvider: 'google',
     dpdpConsent: payload.dpdpConsent,
     studentMeta: payload.studentMeta,
     teacherMeta: payload.teacherMeta
@@ -249,8 +249,8 @@ export async function deleteMyAccount(confirmPassword) {
     }
     const credential = EmailAuthProvider.credential(fbUser.email, confirmPassword);
     await reauthenticateWithCredential(fbUser, credential);
-  } else if (providerIds.includes('github.com') && githubProvider) {
-    await reauthenticateWithPopup(fbUser, githubProvider);
+  } else if (providerIds.includes('google.com') && googleProvider) {
+    await reauthenticateWithPopup(fbUser, googleProvider);
   }
 
   const collectionsToPurge = [

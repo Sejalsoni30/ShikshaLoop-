@@ -9,7 +9,7 @@
 
 ## Architecture Overview
 
-- **Database & Auth:** **Firebase Authentication** (Email/Password + **Sign in with GitHub**) & **Cloud Firestore** (`firestore.rules` enforcing student data isolation and teacher cohort scoping).
+- **Database & Auth:** **Firebase Authentication** (Email/Password + **Continue with Google**) & **Cloud Firestore** (`firestore.rules` enforcing student data isolation and teacher cohort scoping).
 - **Frontend (`client/`):** React (Vite), Tailwind CSS, Recharts, Lucide React, `react-i18next` (`en` / `bn`), Firebase Web SDK (`firebase/auth`, `firebase/firestore`).
 - **Backend (`server/`):** Node.js + Express.js — verifies Google RS256 Firebase ID tokens, executes the **Mistake Memory Engine**, **Adaptive Learning Engine**, and **Google Gemini AI** calls (server-side only, with explicit **Demo Mode** when `GEMINI_API_KEY` is omitted).
 - **GitHub Security & CI:** All real credentials live in gitignored `.env` files (`client/.env`, `server/.env`); `.github/workflows/ci.yml` verifies zero secrets are committed and runs automated tests + production build on every push.
@@ -42,7 +42,7 @@ npm install
 - Copy `server/.env.example` → `server/.env` and set `FIREBASE_PROJECT_ID` (and optionally `GEMINI_API_KEY`; leave blank for Demo Mode).
 
 ### 3. Firebase Console Setup (One-Time)
-1. In **Firebase Console → Authentication → Sign-in method**, enable **Email/Password** and **GitHub** (enter your GitHub OAuth App Client ID & Secret and add the Firebase callback URL shown there).
+1. In **Firebase Console → Authentication → Sign-in method**, enable **Email/Password** and **Google** (select your support email and save). Also add your production Vercel domain under **Authentication → Settings → Authorized domains**.
 2. Deploy [firestore.rules](firestore.rules) and [firestore.indexes.json](firestore.indexes.json) using Firebase CLI (`firebase deploy --only firestore`) or paste `firestore.rules` into the Firestore Rules editor.
 3. Curated WBBSE/WBCHSE sample questions and lessons automatically bootstrap into Firestore on your first sign-in.
 
