@@ -4,6 +4,24 @@
     "tagline": "Learn From Every Mistake",
     "wbBadge": "West Bengal Classes 5–12 (WBBSE & WBCHSE)"
   },
+  "splash": {
+    "loadingAria": "Loading ShikshaLoop learning workspace",
+    "enterNow": "Skip intro →",
+    "steps": {
+      "spot": {
+        "short": "Spot Error",
+        "message": "Remembering every mistake pattern..."
+      },
+      "understand": {
+        "short": "Know Why",
+        "message": "Preparing your Socratic AI tutor..."
+      },
+      "master": {
+        "short": "Master It",
+        "message": "Personalizing your adaptive path..."
+      }
+    }
+  },
   "common": {
     "loading": "Loading...",
     "retry": "Try Again",

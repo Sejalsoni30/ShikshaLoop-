@@ -4,7 +4,6 @@ import {
   BrainCircuit,
   Compass,
   LayoutDashboard,
-  Leaf,
   LogOut,
   MessageSquareHeart,
   ShieldCheck
@@ -12,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
+import { BrandLogo } from '../common/BrandLogo.jsx';
 import { DemoModeBadge } from '../common/DemoModeBadge.jsx';
 import { LanguageToggle } from './LanguageToggle.jsx';
 
@@ -46,9 +46,7 @@ export function AppShell({ children }) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-emerald-900/10 bg-white">
         <div className="flex items-center gap-2.5 px-5 py-5 border-b border-emerald-900/10">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-900 text-white">
-            <Leaf className="h-5 w-5" />
-          </div>
+          <BrandLogo size="md" className="shadow-sm" />
           <div className="min-w-0">
             <p className="truncate font-extrabold text-forest-950">{t('brand.name')}</p>
             <p className="truncate text-[11px] font-medium text-forest-700">
@@ -108,9 +106,7 @@ export function AppShell({ children }) {
         <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/90 backdrop-blur-md">
           <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2 lg:hidden min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest-900 text-white">
-                <Leaf className="h-4 w-4" />
-              </div>
+              <BrandLogo size="sm" />
               <span className="truncate font-extrabold text-sm text-forest-950">
                 {t('brand.name')}
               </span>

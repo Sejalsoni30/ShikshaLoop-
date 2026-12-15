@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { OAuthOnboardingModal } from './components/auth/OAuthOnboardingModal.jsx';
-import { LoadingSkeleton } from './components/common/LoadingSkeleton.jsx';
+import { SplashLoader } from './components/common/SplashLoader.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -31,8 +31,8 @@ const ProfilePrivacyPage = lazy(() =>
 
 function PageLoader() {
   return (
-    <div className="min-h-screen bg-canvas p-6 max-w-5xl mx-auto">
-      <LoadingSkeleton rows={4} />
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+      <SplashLoader compact />
     </div>
   );
 }
@@ -56,8 +56,45 @@ function ProtectedRoute({ allowedRoles, children }) {
 }
 
 export default function App() {
+  const { initializing } = useAuth();
+  const [introActive, setIntroActive] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return sessionStorage.getItem('sl_intro_seen') !== '1';
+  });
+  const [minTimeDone, setMinTimeDone] = useState(!introActive);
+  const [fadingOut, setFadingOut] = useState(false);
+
+  useEffect(() => {
+    if (!introActive) return;
+    const timer = setTimeout(() => {
+      setMinTimeDone(true);
+    }, 1350);
+    return () => clearTimeout(timer);
+  }, [introActive]);
+
+  useEffect(() => {
+    if (!introActive || !minTimeDone || initializing) return;
+    setFadingOut(true);
+    const fadeTimer = setTimeout(() => {
+      sessionStorage.setItem('sl_intro_seen', '1');
+      setIntroActive(false);
+    }, 280);
+    return () => clearTimeout(fadeTimer);
+  }, [introActive, minTimeDone, initializing]);
+
+  const handleSkipIntro = () => {
+    setFadingOut(true);
+    setTimeout(() => {
+      sessionStorage.setItem('sl_intro_seen', '1');
+      setIntroActive(false);
+    }, 200);
+  };
+
   return (
     <Suspense fallback={<PageLoader />}>
+      {introActive && (
+        <SplashLoader fading={fadingOut} onSkip={!initializing ? handleSkipIntro : undefined} />
+      )}
       <OAuthOnboardingModal />
       <Routes>
         <Route path="/" element={<LandingPage />} />

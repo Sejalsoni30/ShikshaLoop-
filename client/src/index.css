@@ -33,3 +33,51 @@
   background-image: radial-gradient(#a7f3d0 0.8px, transparent 0.8px);
   background-size: 20px 20px;
 }
+
+@keyframes loopOrbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loopOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-orbit-slow {
+  animation: loopOrbitSlow 4.5s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: loopOrbitReverse 7s linear infinite;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-float-gentle {
+    animation: none;
+  }
+}

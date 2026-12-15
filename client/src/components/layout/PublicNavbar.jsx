@@ -1,7 +1,7 @@
-import { Leaf } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
+import { BrandLogo } from '../common/BrandLogo.jsx';
 import { Button } from '../common/Button.jsx';
 import { LanguageToggle } from './LanguageToggle.jsx';
 
@@ -14,9 +14,7 @@ export function PublicNavbar() {
     <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest-900 text-white shadow-sm">
-            <Leaf className="h-5 w-5" />
-          </div>
+          <BrandLogo size="md" className="shadow-sm" />
           <div className="min-w-0">
             <p className="truncate text-base font-extrabold tracking-tight text-forest-950">
               {t('brand.name')}
