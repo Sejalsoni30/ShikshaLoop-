@@ -20,11 +20,15 @@ afterAll(() => {
 });
 
 describe('Firebase Token Auth & Stateless AI/Adaptive Express Endpoints', () => {
-  it('exposes health status with Firebase Firestore provider and Demo Mode metadata', async () => {
+  it('exposes health status with Firebase Firestore provider and Demo Mode metadata on /api/v1/health and /health', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);
     expect(res.body.data.databaseProvider).toBe('firebase-firestore');
     expect(res.body.data.aiStatus).toBeDefined();
+
+    const rootHealthRes = await request(app).get('/health');
+    expect(rootHealthRes.status).toBe(200);
+    expect(rootHealthRes.body.data.databaseProvider).toBe('firebase-firestore');
   });
 
   it('rejects unauthenticated or invalid Firebase ID tokens with 401', async () => {

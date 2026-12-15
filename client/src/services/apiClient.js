@@ -5,10 +5,13 @@ export function resolveApiBaseUrl(rawValue = import.meta.env.VITE_API_BASE_URL) 
   if (!raw || raw === 'VITE_API_BASE_URL') {
     return '/api/v1';
   }
-  if (!raw.startsWith('/') && !/^https?:\/\//i.test(raw)) {
-    return `https://${raw}`.replace(/\/+$/, '');
+  const withProto =
+    !raw.startsWith('/') && !/^https?:\/\//i.test(raw) ? `https://${raw}` : raw;
+  const cleaned = withProto.replace(/\/+$/, '');
+  if (/^https?:\/\/[^/]+$/i.test(cleaned)) {
+    return `${cleaned}/api/v1`;
   }
-  return raw.replace(/\/+$/, '');
+  return cleaned;
 }
 
 const BASE_URL = resolveApiBaseUrl();

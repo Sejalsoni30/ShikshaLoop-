@@ -24,9 +24,15 @@ describe('Client Curriculum & Localization Helpers', () => {
     expect(cleanEnv(undefined)).toBe('');
   });
 
-  it('normalizes VITE_API_BASE_URL against literal placeholder or missing protocol', () => {
+  it('normalizes VITE_API_BASE_URL against literal placeholder, missing protocol, or bare origin', () => {
     expect(resolveApiBaseUrl('VITE_API_BASE_URL')).toBe('/api/v1');
     expect(resolveApiBaseUrl('api.example.com/api/v1/')).toBe('https://api.example.com/api/v1');
+    expect(resolveApiBaseUrl('https://shikshaloop.onrender.com')).toBe(
+      'https://shikshaloop.onrender.com/api/v1'
+    );
+    expect(resolveApiBaseUrl('https://shikshaloop.onrender.com/')).toBe(
+      'https://shikshaloop.onrender.com/api/v1'
+    );
     expect(resolveApiBaseUrl('https://api.example.com/api/v1/')).toBe(
       'https://api.example.com/api/v1'
     );
