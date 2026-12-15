@@ -1,6 +1,6 @@
 import { auth } from '../config/firebase.js';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').trim();
 
 export class ApiError extends Error {
   constructor(message, status, code = 'API_ERROR', details = []) {
