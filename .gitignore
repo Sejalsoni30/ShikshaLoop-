@@ -5,12 +5,24 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Environment & Secrets
+# Environment & Secrets (NEVER commit real credentials to GitHub)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 server/.env
+server/.env.*
+!server/.env.example
 client/.env
+client/.env.*
+!client/.env.example
+
+# Firebase Local Cache & Service Account Keys
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+*firebase-adminsdk*.json
+*service-account*.json
+serviceAccountKey.json
 
 # Build & Coverage Outputs
 dist/

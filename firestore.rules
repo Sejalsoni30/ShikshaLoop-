@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocExists() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isTeacher() {
+      return userDocExists() && getUserData().role == 'teacher';
+    }
+
+    function isTeacherOfCohort(classCode) {
+      return isTeacher() && getUserData().teacherProfile.classCode == classCode;
+    }
+
+    // 1. Private User Account & DPDP Consent (strictly self-owned)
+    match /users/{uid} {
+      allow read, create, update, delete: if isOwner(uid);
+    }
+
+    // 2. Student Academic Profile (self read/write; cohort teacher read-only)
+    match /studentProfiles/{uid} {
+      allow read: if isOwner(uid) || isTeacherOfCohort(resource.data.classCode);
+      allow create: if isOwner(uid) && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isOwner(uid);
+    }
+
+    // 3. Curated & AI-Generated Questions
+    match /questions/{questionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && (
+        isTeacher() ||
+        request.resource.data.source in ['curated', 'ai_generated']
+      );
+      allow update, delete: if isTeacher() && resource.data.createdBy == request.auth.uid;
+    }
+
+    // 4. Curriculum Lessons (authenticated read; initial seed or teacher manage)
+    match /lessons/{lessonId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isTeacher();
+    }
+
+    // 5. Quiz Attempts (strict student isolation; cohort teacher read-only)
+    match /quizAttempts/{attemptId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        isTeacherOfCohort(resource.data.classCode)
+      );
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.studentId == request.auth.uid;
+    }
+
+    // 6. Mistake Memory Records (strict student isolation; cohort teacher read-only)
+    match /mistakeRecords/{mistakeId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        isTeacherOfCohort(resource.data.classCode)
+      );
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.studentId == request.auth.uid;
+    }
+
+    // 7. Adaptive Learning Progress (strict student isolation; cohort teacher read-only)
+    match /learningProgress/{progressId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        isTeacherOfCohort(resource.data.classCode)
+      );
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.studentId == request.auth.uid;
+    }
+
+    // 8. Adaptive Recommendations (strictly student-owned)
+    match /recommendations/{recId} {
+      allow read, update, delete: if isSignedIn() && resource.data.studentId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+    }
+
+    // 9. Socratic AI Tutor Sessions (strictly student-owned)
+    match /tutorSessions/{sessionId} {
+      allow read, update, delete: if isSignedIn() && resource.data.studentId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+    }
+
+    // 10. Teacher-Assigned Assessments
+    match /assignedAssessments/{assessmentId} {
+      allow read: if isSignedIn() && (
+        resource.data.teacherId == request.auth.uid ||
+        (userDocExists() && exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.classCode == resource.data.classCode)
+      );
+      allow create: if isTeacher() && request.resource.data.teacherId == request.auth.uid;
+      allow update, delete: if isTeacher() && resource.data.teacherId == request.auth.uid;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

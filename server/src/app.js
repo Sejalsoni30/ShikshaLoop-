@@ -1,0 +1,37 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import env from './config/env.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { globalRateLimiter } from './middleware/rateLimiter.js';
+import { sanitizeRequest } from './middleware/sanitizeMiddleware.js';
+import apiRouter from './routes/index.js';
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CLIENT_ORIGIN.split(',').map((o) => o.trim()),
+      credentials: true
+    })
+  );
+  app.use(globalRateLimiter);
+  app.use(express.json({ limit: '100kb' }));
+  app.use(express.urlencoded({ extended: true, limit: '100kb' }));
+  app.use(cookieParser());
+  app.use(sanitizeRequest);
+
+  app.use('/api/v1', apiRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
+
+export default createApp;

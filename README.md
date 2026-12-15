@@ -7,85 +7,58 @@
 
 ---
 
+## Architecture Overview
+
+- **Database & Auth:** **Firebase Authentication** (Email/Password + **Sign in with GitHub**) & **Cloud Firestore** (`firestore.rules` enforcing student data isolation and teacher cohort scoping).
+- **Frontend (`client/`):** React (Vite), Tailwind CSS, Recharts, Lucide React, `react-i18next` (`en` / `bn`), Firebase Web SDK (`firebase/auth`, `firebase/firestore`).
+- **Backend (`server/`):** Node.js + Express.js — verifies Google RS256 Firebase ID tokens, executes the **Mistake Memory Engine**, **Adaptive Learning Engine**, and **Google Gemini AI** calls (server-side only, with explicit **Demo Mode** when `GEMINI_API_KEY` is omitted).
+- **GitHub Security & CI:** All real credentials live in gitignored `.env` files (`client/.env`, `server/.env`); `.github/workflows/ci.yml` verifies zero secrets are committed and runs automated tests + production build on every push.
+
+---
+
 ## Core Differentiators
 
 1. **Mistake Memory Engine**
-   - Persists every wrong answer across sessions with root-cause classification (`conceptual_misunderstanding`, `calculation_error`, `formula_confusion`, `misread_question`, `repeated_mistake`).
+   - Persists every wrong answer across sessions in Firestore (`mistakeRecords`) with root-cause classification (`conceptual_misunderstanding`, `calculation_error`, `formula_confusion`, `misread_question`, `repeated_mistake`).
    - Uses Google Gemini server-side with a deterministic rule-based fallback and stored confidence score (`0.0–1.0`).
    - Links and counts repeated mistakes on the same canonical `conceptTag` and tracks lifecycle progression (`unresolved → improving → mastered`).
 2. **Adaptive Learning Engine**
-   - Computes recency-weighted topic mastery using exponential decay across historical attempts.
-   - Detects recurring misconceptions and sudden accuracy drops to trigger targeted revision recommendations.
-   - Dynamically scales question difficulty (`easy ↔ medium ↔ hard`) and constructs personalized practice sessions.
-   - Uses transparent, configurable mastery thresholds (e.g., `>= 85%` accuracy across the last `N` attempts spanning at least `2` distinct calendar days).
+   - Computes recency-weighted topic mastery ($\lambda = 0.80$) in `learningProgress`.
+   - Detects recurring misconceptions and sudden accuracy drops ($\Delta \le -0.15$) to generate revision recommendations.
+   - Dynamically scales difficulty (`easy ↔ medium ↔ hard`) and builds 50/30/20 personalized practice sets.
+   - Configurable thresholds live in `server/src/config/adaptiveConfig.js` (e.g., `mastered` requires `>= 85%` accuracy across at least `2` distinct calendar days).
 
 ---
 
-## Tech Stack
+## Quick Start
 
-- **Frontend:** React (Vite), Tailwind CSS, Recharts, Lucide React, `react-i18next` (`en` / `bn`)
-- **Backend:** Node.js (ESM), Express.js (`routes → controllers → services → models`), Zod validation
-- **Database:** MongoDB with Mongoose
-- **Authentication:** JWT (short-lived access token + rotating HttpOnly refresh token) & `bcrypt`
-- **AI:** Google Gemini API (server-side only, with explicit **Demo Mode** when no API key is configured)
-- **Testing:** Vitest, Supertest, `mongodb-memory-server`
-
----
-
-## Planned Folder Structure
-
-```text
-ShikshaLoop/
-├── README.md
-├── .env.example
-├── docs/
-│   ├── 01-architecture.md
-│   ├── 02-database-schema.md
-│   ├── 03-api-design.md
-│   └── 04-engines-algorithms.md
-├── client/                     # React + Vite frontend (Phase 1+)
-│   ├── .env.example
-│   └── src/
-│       ├── components/
-│       ├── config/
-│       ├── context/
-│       ├── hooks/
-│       ├── i18n/
-│       ├── pages/
-│       └── services/
-└── server/                     # Express + Mongoose backend (Phase 1+)
-    ├── .env.example
-    └── src/
-        ├── config/
-        ├── constants/
-        ├── controllers/
-        ├── middleware/
-        ├── models/
-        ├── routes/
-        ├── seeds/
-        ├── services/
-        ├── tests/
-        ├── utils/
-        └── validators/
+### 1. Install Dependencies
+```bash
+npm install
 ```
 
+### 2. Configure Environment Variables (Never Commit `.env`)
+- Copy `client/.env.example` → `client/.env` and populate your Firebase project (`VITE_FIREBASE_*`) keys.
+- Copy `server/.env.example` → `server/.env` and set `FIREBASE_PROJECT_ID` (and optionally `GEMINI_API_KEY`; leave blank for Demo Mode).
+
+### 3. Firebase Console Setup (One-Time)
+1. In **Firebase Console → Authentication → Sign-in method**, enable **Email/Password** and **GitHub** (enter your GitHub OAuth App Client ID & Secret and add the Firebase callback URL shown there).
+2. Deploy [firestore.rules](firestore.rules) and [firestore.indexes.json](firestore.indexes.json) using Firebase CLI (`firebase deploy --only firestore`) or paste `firestore.rules` into the Firestore Rules editor.
+3. Curated WBBSE/WBCHSE sample questions and lessons automatically bootstrap into Firestore on your first sign-in.
+
+### 4. Run Locally
+```bash
+npm run dev
+```
+- **Frontend:** `http://localhost:5173`
+- **Express AI/Auth API:** `http://localhost:5000/api/v1`
+
 ---
 
-## Architecture Documentation (Phase 0)
+## Testing & Production Build
 
-- [System Architecture, Security & DPDP Privacy](docs/01-architecture.md)
-- [Database Schema, Indexes & ER Diagram](docs/02-database-schema.md)
-- [REST API Specification & RBAC Matrix](docs/03-api-design.md)
-- [Mistake Memory & Adaptive Learning Algorithms](docs/04-engines-algorithms.md)
-
----
-
-## Development Roadmap (Phased Delivery)
-
-- **Phase 0 (Current):** Architecture, folder structure, database schema, API design, and engine algorithms.
-- **Phase 1:** Landing page, authentication (JWT + refresh + DPDP consent), and student dashboard.
-- **Phase 2:** Smart assessment system (MCQ + short answer) and MongoDB persistence.
-- **Phase 3:** Mistake Memory Engine (AI + rule fallback classifier, concept linking, Mistake Analysis UI).
-- **Phase 4:** Socratic AI Personal Tutor with mistake-history context injection and Demo Mode guardrails.
-- **Phase 5:** Adaptive Learning Engine, personalized practice generator, and Learning Roadmap UI.
-- **Phase 6:** Teacher Dashboard, cohort analytics, assessment assignment, responsive & performance polish.
+```bash
+npm test            # Express AI, Mistake Memory, Adaptive Engine & Firebase Token tests
+npm run test:client # Client unit tests
+npm run build       # Production Vite bundle
+```
