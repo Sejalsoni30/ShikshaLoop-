@@ -11,8 +11,9 @@ export class AppError extends Error {
 }
 
 export class ValidationError extends AppError {
-  constructor(message = 'Validation failed', details = []) {
-    super(message, 400, 'VALIDATION_ERROR', details);
+  constructor(message = 'Request validation failed', fieldErrors = []) {
+    super(message, 400, 'VALIDATION_ERROR', fieldErrors);
+    this.fieldErrors = fieldErrors;
   }
 }
 
