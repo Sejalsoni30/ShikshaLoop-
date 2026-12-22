@@ -17,6 +17,7 @@ export function errorHandler(err, req, res, _next) {
   const code = err.code || 'INTERNAL_ERROR';
   const message = err.message || 'An unexpected error occurred';
   const details = err.details || [];
+  const fieldErrors = err.fieldErrors || (code === 'VALIDATION_ERROR' ? details : undefined);
 
   if (statusCode >= 500) {
     logger.error('Unhandled server error', {
@@ -35,6 +36,7 @@ export function errorHandler(err, req, res, _next) {
         statusCode >= 500 && env.NODE_ENV === 'production'
           ? 'An internal server error occurred'
           : message,
+      ...(fieldErrors !== undefined ? { fieldErrors } : {}),
       details
     }
   });
