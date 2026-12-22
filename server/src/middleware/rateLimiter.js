@@ -1,9 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import env from '../config/env.js';
 
-const skipInTest = () => env.NODE_ENV === 'test';
-
-function makeRateLimitResponse(message) {
+export function makeRateLimitResponse(message) {
   return {
     success: false,
     error: {
@@ -14,30 +12,56 @@ function makeRateLimitResponse(message) {
   };
 }
 
-export const globalRateLimiter = rateLimit({
-  windowMs: env.RATE_LIMIT_WINDOW_MS,
-  max: env.RATE_LIMIT_MAX_REQUESTS,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: skipInTest,
-  message: makeRateLimitResponse('Too many requests. Please try again in a few minutes.')
-});
+/**
+ * Identifies Gemini AI endpoints across both '/' and '/api/v1' Express mounts
+ * so they are governed exclusively by the stricter AI rate limiter.
+ */
+export function isAiRoute(req) {
+  const path = req.path || '';
+  return (
+    path === '/ai' ||
+    path.startsWith('/ai/') ||
+    path === '/api/v1/ai' ||
+    path.startsWith('/api/v1/ai/')
+  );
+}
 
-export const authRateLimiter = rateLimit({
-  windowMs: env.RATE_LIMIT_WINDOW_MS,
-  max: env.AUTH_RATE_LIMIT_MAX,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: skipInTest,
-  message: makeRateLimitResponse('Too many authentication attempts. Please wait before retrying.')
-});
+export function createGlobalRateLimiter(options = {}) {
+  const {
+    windowMs = env.RATE_LIMIT_WINDOW_MS,
+    max = env.RATE_LIMIT_MAX_REQUESTS,
+    enableInTest = false
+  } = options;
 
-export const aiRateLimiter = rateLimit({
-  windowMs: env.AI_RATE_LIMIT_WINDOW_MS,
-  max: env.AI_RATE_LIMIT_MAX,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: skipInTest,
-  keyGenerator: (req) => req.user?.userId || req.ip,
-  message: makeRateLimitResponse('AI Tutor request limit reached. Please wait a minute before asking again.')
-});
+  return rateLimit({
+    windowMs,
+    limit: max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => isAiRoute(req) || (env.NODE_ENV === 'test' && !enableInTest),
+    message: makeRateLimitResponse('Too many requests. Please try again in 15 minutes.')
+  });
+}
+
+export function createAiRateLimiter(options = {}) {
+  const {
+    windowMs = env.AI_RATE_LIMIT_WINDOW_MS,
+    max = env.AI_RATE_LIMIT_MAX,
+    enableInTest = false
+  } = options;
+
+  return rateLimit({
+    windowMs,
+    limit: max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: () => env.NODE_ENV === 'test' && !enableInTest,
+    keyGenerator: (req) => req.user?.userId || req.user?.uid || req.ip,
+    message: makeRateLimitResponse(
+      'Gemini AI request limit reached. Please wait before sending another AI request.'
+    )
+  });
+}
+
+export const globalRateLimiter = createGlobalRateLimiter();
+export const aiRateLimiter = createAiRateLimiter();
